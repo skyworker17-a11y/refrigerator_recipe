@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>냉장고 셰프 - 재료 인식</title>
+  <title>냉장고 셰프</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -73,9 +73,63 @@
     </section>
 
     <!-- ③ 추천 레시피 (2단계) -->
-    <section class="card wide disabled" aria-labelledby="h-rec">
+    <section id="recipes" class="card wide" aria-labelledby="h-rec">
       <h2 id="h-rec"><span class="step">3</span> 추천 레시피</h2>
-      <p class="muted">준비 중입니다. 2단계에서 확정한 재료로 레시피를 추천해 드려요.</p>
+
+      <fieldset class="options">
+        <legend>추천 조건</legend>
+        <label>인원
+          <select id="opt-servings">
+            <option value="1">1명</option><option value="2" selected>2명</option><option value="3">3명</option><option value="4">4명</option>
+          </select>
+        </label>
+        <label>조리 시간
+          <select id="opt-time">
+            <option value="15">15분 이내</option><option value="30" selected>30분 이내</option><option value="60">60분 이내</option><option value="0">제한 없음</option>
+          </select>
+        </label>
+        <label>난이도
+          <select id="opt-difficulty">
+            <option value="any" selected>상관없음</option><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option>
+          </select>
+        </label>
+        <label>식사 종류
+          <select id="opt-meal">
+            <option value="any" selected>상관없음</option><option value="meal">한 끼 식사</option><option value="side">반찬</option><option value="anju">안주</option><option value="snack">간식</option>
+          </select>
+        </label>
+        <label class="check"><input id="opt-pantry" type="checkbox" checked> 기본 양념(소금, 설탕, 간장, 식용유, 후추 등)은 있어요</label>
+      </fieldset>
+
+      <form id="exclude-form" class="add-form" autocomplete="off">
+        <label for="exclude-input" class="sr-only">제외할 재료 또는 알레르기</label>
+        <input id="exclude-input" type="text" maxlength="30" placeholder="제외할 재료·알레르기 (예: 땅콩)">
+        <button class="btn" type="submit">제외 추가</button>
+      </form>
+      <ul id="exclude-chips" class="chips" aria-label="제외할 재료 목록"></ul>
+      <p id="exclude-msg" class="muted small-text" role="status" aria-live="polite"></p>
+
+      <p class="notice">⚠ AI가 생성한 레시피로, 알레르기·조리 안전은 직접 확인하세요.</p>
+
+      <div id="recipe-loading" role="status" aria-live="polite" hidden>
+        <div class="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>레시피를 만드는 중… (1~2분 걸릴 수 있어요)</span>
+          <button id="btn-recipe-cancel" class="btn ghost small" type="button">취소</button>
+        </div>
+        <div class="recipe-grid" aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </div>
+
+      <p id="recipe-error" class="error" role="alert" hidden></p>
+      <button id="btn-recipe-retry" class="btn" type="button" hidden>다시 시도</button>
+      <p id="recipe-stale" class="stale" role="status" hidden>재료가 변경되었습니다. 아래 결과는 이전 재료 기준이에요. [레시피 추천받기]를 다시 눌러 주세요.</p>
+
+      <p id="recipe-hint" class="empty">재료를 확정하고 [레시피 추천받기]를 눌러 주세요.</p>
+      <div id="recipe-list" class="recipe-grid"></div>
+
+      <div class="row end">
+        <button id="btn-more" class="btn" type="button" hidden>🔄 다른 레시피 보기</button>
+      </div>
     </section>
   </main>
 
@@ -85,5 +139,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="recipes.js"></script>
 </body>
 </html>

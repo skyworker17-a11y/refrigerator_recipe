@@ -80,6 +80,7 @@ function render() {
 
   renderChips();
   persist();
+  document.dispatchEvent(new CustomEvent('ingredients:changed'));
 }
 
 // 편집 중인 칩은 DOM에서 떼지 않고 그대로 둔 채, 나머지만 다시 그린다
@@ -208,10 +209,8 @@ el.btnReset.addEventListener('click', () => {
 });
 
 el.btnNext.addEventListener('click', () => {
-  // 2단계 연결 지점: 확정된 재료 배열을 이벤트로 전달
-  const names = state.ingredients.map((i) => i.name);
-  document.dispatchEvent(new CustomEvent('ingredients:confirmed', { detail: { ingredients: names } }));
-  showToast(`재료 ${names.length}개 확정! 레시피 추천은 2단계에서 제공됩니다.`);
+  // 2단계 연결 지점: recipes.js 가 받아서 레시피를 요청한다
+  document.dispatchEvent(new CustomEvent('ingredients:confirmed'));
 });
 window.fridgeApp = { getIngredients: () => state.ingredients.map((i) => i.name) };
 

@@ -84,4 +84,36 @@ body {
   padding: 10px 14px; border-radius: 12px; display: flex; gap: 12px; align-items: center; z-index: 10;
   max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.25);
 }
+/* ---------- 레시피 (2단계) ---------- */
+#recipes { scroll-margin-top: 80px; min-width: 0; }
+.options { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.options legend { font-weight: 600; padding: 0 6px; }
+.options label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+.options select { font: inherit; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
+.options label.check { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
+.options input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+.chip-label.static { cursor: default; display: inline-flex; align-items: center; }
+#btn-next.busy { opacity: .5; pointer-events: none; }
+
+.recipe-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 12px; align-items: start; }
+.recipe { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; overflow-wrap: anywhere; }
+.recipe h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.recipe h4 { margin: 14px 0 6px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: .78rem; padding: 2px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.badge.ok { background: #eef8f2; border-color: #bfe3cf; color: var(--primary-dark); font-weight: 600; }
+.badge.warn { background: var(--warn-bg); border-color: #f0c987; color: var(--warn); font-weight: 600; }
+.recipe summary { display: flex; align-items: center; justify-content: center; margin: 10px 0; }
+.ing-list { list-style: none; padding: 0; margin: 0; }
+.ing-list li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+.ing-list .have .mark { color: var(--primary); }
+.ing-list .lack { color: var(--warn); font-weight: 600; }
+.steps { padding-left: 20px; margin: 0; }
+.steps li { margin-bottom: 6px; }
+.tip { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.stale { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; }
+.skeleton { height: 150px; border-radius: var(--radius); background: linear-gradient(90deg, #eef1ee 25%, #f8faf8 50%, #eef1ee 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
 [hidden] { display: none !important; }
