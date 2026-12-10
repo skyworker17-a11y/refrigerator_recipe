@@ -14,6 +14,10 @@
   };
 
   const rs = {
+    profileExclude: [],  // 프로필의 알레르기/제외 재료 (이 브라우저에는 저장하지 않는다)
+    pantry: [],          // 프로필의 보유 양념 (비어 있으면 서버 기본 목록)
+    entries: [],         // 화면의 레시피와 저장 버튼
+    source: [],          // 현재 결과를 만든 재료 목록
     exclude: [],
     recipes: [],
     signature: '',     // 현재 결과를 만든 재료
@@ -38,12 +42,15 @@
       max_minutes: Number(ui.time.value),
       difficulty: ui.difficulty.value,
       meal_type: ui.meal.value,
-      exclude: rs.exclude.slice(),
+      exclude: [...new Set([...rs.profileExclude, ...rs.exclude])].slice(0, 30),
       assume_pantry: ui.pantry.checked,
+      pantry: rs.pantry.slice(),
     };
   }
   function saveOptions() {
-    try { localStorage.setItem(OPT_KEY, JSON.stringify(readOptions())); } catch { /* 무시 */ }
+    // 프로필에서 온 값은 공용 PC 에 남지 않도록 저장하지 않는다
+    const { pantry, ...options } = readOptions();
+    try { localStorage.setItem(OPT_KEY, JSON.stringify({ ...options, exclude: rs.exclude })); } catch { /* 무시 */ }
   }
   function restoreOptions() {
     try {
@@ -59,16 +66,20 @@
   /* ---------- 제외 재료 ---------- */
   function renderExclude() {
     ui.exChips.replaceChildren();
-    rs.exclude.forEach((name, i) => {
+    const add = (list, name, i, fromProfile) => {
       const li = el('li', 'chip low');
       li.append(el('span', 'chip-label static', name));
+      if (fromProfile) li.append(el('span', 'chip-cat', '프로필'));
       const del = el('button', 'chip-del', '✕');
       del.type = 'button';
+      // 프로필 항목을 지우면 이번 방문에서만 빠진다
       del.setAttribute('aria-label', `제외 재료 ${name} 삭제`);
-      del.addEventListener('click', () => { rs.exclude.splice(i, 1); renderExclude(); saveOptions(); ui.exInput.focus(); });
+      del.addEventListener('click', () => { list.splice(i, 1); renderExclude(); saveOptions(); ui.exInput.focus(); });
       li.append(del);
       ui.exChips.append(li);
-    });
+    };
+    rs.profileExclude.forEach((name, i) => add(rs.profileExclude, name, i, true));
+    rs.exclude.forEach((name, i) => add(rs.exclude, name, i, false));
   }
   ui.exForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -86,7 +97,8 @@
   [ui.servings, ui.time, ui.difficulty, ui.meal, ui.pantry].forEach((c) => c.addEventListener('change', saveOptions));
 
   /* ---------- 결과 표시 ---------- */
-  function recipeCard(r) {
+  // actions: 카드 아래에 붙일 요소들 (추천 화면은 저장 버튼, 내 레시피는 삭제 버튼)
+  function recipeCard(r, actions) {
     const card = el('article', 'recipe');
     const badges = el('div', 'badges');
     if (r.missing.length === 0) badges.append(el('span', 'badge ok', '지금 바로 가능'));
@@ -111,17 +123,22 @@
     if (r.tips) details.append(el('p', 'tip', `💡 ${r.tips}`));
     card.append(details);
 
-    const save = el('button', 'btn small', '☆ 저장 (3단계에서 제공)');
-    save.type = 'button';
-    save.disabled = true;
-    card.append(save);
+    const row = el('div', 'row');
+    row.append(...actions);
+    card.append(row);
     return card;
   }
 
   function renderRecipes() {
     // 부족 재료가 없는 것부터
     const sorted = [...rs.recipes].sort((a, b) => (a.missing.length > 0) - (b.missing.length > 0));
-    ui.list.replaceChildren(...sorted.map(recipeCard));
+    rs.entries = sorted.map((recipe) => {
+      const save = el('button', 'btn small', '☆ 저장');
+      save.type = 'button';
+      return { recipe, button: save, source: rs.source };
+    });
+    ui.list.replaceChildren(...rs.entries.map((x) => recipeCard(x.recipe, [x.button])));
+    document.dispatchEvent(new CustomEvent('recipes:rendered', { detail: rs.entries }));
     ui.hint.hidden = rs.recipes.length > 0;
     ui.more.hidden = rs.recipes.length === 0;
     updateStale();
@@ -157,6 +174,7 @@
 
     const apply = (recipes) => {
       rs.recipes = recipes;
+      rs.source = body.ingredients;
       rs.signature = signatureOf(ingredients);
       rs.seenTitles = [...new Set([...rs.seenTitles, ...recipes.map((r) => r.title)])].slice(-30);
       renderRecipes();
@@ -199,6 +217,26 @@
   ui.more.addEventListener('click', () => request(rs.seenTitles.slice()));
   ui.retry.addEventListener('click', () => request(rs.lastAvoid));
   ui.cancel.addEventListener('click', () => rs.controller && rs.controller.abort());
+
+  // 로그인하면 프로필 값을 조건의 기본값으로 채우고, 로그아웃(null)하면 이 브라우저의 값으로 되돌린다
+  function applyProfile(profile) {
+    rs.cache.clear();
+    if (profile) {
+      rs.profileExclude = profile.exclude_ingredients.slice();
+      rs.pantry = profile.pantry.slice();
+      ui.servings.value = String(profile.default_servings);
+      ui.time.value = String(profile.default_max_minutes);
+    } else {
+      rs.profileExclude = [];
+      rs.pantry = [];
+      ui.servings.value = '2';
+      ui.time.value = '30';
+      restoreOptions();
+    }
+    renderExclude();
+  }
+
+  window.fridgeRecipes = { card: recipeCard, current: () => rs.entries, applyProfile };
 
   restoreOptions();
   renderExclude();

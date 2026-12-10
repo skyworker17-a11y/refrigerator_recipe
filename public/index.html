@@ -8,11 +8,11 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>🧊 냉장고 셰프</h1>
-    <button class="btn ghost" type="button" disabled title="3단계에서 제공됩니다">👤 프로필 (준비 중)</button>
+    <h1><a class="home-link" href="#home">🧊 냉장고 셰프</a></h1>
+    <nav id="account-nav" class="account-nav" aria-label="계정"></nav>
   </header>
 
-  <main class="layout">
+  <main id="view-home" class="layout">
     <!-- ① 사진 업로드 -->
     <section class="card" aria-labelledby="h-upload">
       <h2 id="h-upload"><span class="step">1</span> 냉장고 사진 올리기</h2>
@@ -133,6 +133,76 @@
     </section>
   </main>
 
+  <!-- 로그인 / 가입 -->
+  <main id="view-login" class="layout single narrow" hidden>
+    <section class="card" aria-labelledby="auth-title">
+      <h2 id="auth-title">로그인</h2>
+      <form id="auth-form" class="form">
+        <label>이메일 <input id="auth-email" type="email" required maxlength="254" autocomplete="username"></label>
+        <label>비밀번호 <input id="auth-password" type="password" required maxlength="72" autocomplete="current-password"></label>
+        <label id="auth-nickname-row" hidden>닉네임 (선택) <input id="auth-nickname" type="text" maxlength="20" autocomplete="nickname"></label>
+        <p id="auth-msg" class="error" role="alert" hidden></p>
+        <button id="auth-submit" class="btn primary" type="submit">로그인</button>
+        <button id="auth-switch" class="btn ghost" type="button">처음이신가요? 회원가입</button>
+      </form>
+      <p class="notice">로그인하지 않아도 재료 인식과 레시피 추천은 쓸 수 있어요. 저장할 때만 필요합니다.</p>
+    </section>
+  </main>
+
+  <!-- 내 레시피 -->
+  <main id="view-saved" class="layout single" hidden>
+    <section class="card" aria-labelledby="h-saved">
+      <h2 id="h-saved">📖 내 레시피</h2>
+      <label for="saved-search" class="sr-only">저장한 레시피 검색</label>
+      <input id="saved-search" class="search" type="search" maxlength="30" placeholder="제목이나 재료로 검색">
+      <p id="saved-msg" class="empty" role="status" hidden></p>
+      <div id="saved-list" class="recipe-grid"></div>
+      <div class="row end">
+        <button id="saved-more" class="btn" type="button" hidden>더 보기</button>
+        <a class="btn primary" href="#home">레시피 추천받으러 가기</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 프로필 -->
+  <main id="view-profile" class="layout single narrow" hidden>
+    <section class="card" aria-labelledby="h-profile">
+      <h2 id="h-profile">👤 프로필</h2>
+      <p id="profile-email" class="muted"></p>
+      <form id="profile-form" class="form">
+        <label>닉네임 <input id="profile-nickname" type="text" maxlength="20"></label>
+        <label>기본 인원
+          <select id="profile-servings"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select>
+        </label>
+        <label>기본 조리 시간
+          <select id="profile-time"><option value="15">15분 이내</option><option value="30">30분 이내</option><option value="60">60분 이내</option><option value="0">제한 없음</option></select>
+        </label>
+        <label>알레르기·제외 재료 (쉼표로 구분) <textarea id="profile-exclude" rows="2" placeholder="예: 땅콩, 새우"></textarea></label>
+        <label>집에 있는 기본 양념 (쉼표로 구분) <textarea id="profile-pantry" rows="3"></textarea></label>
+        <button id="profile-submit" class="btn primary" type="submit">저장</button>
+        <p id="profile-msg" class="muted" role="status" aria-live="polite"></p>
+      </form>
+      <hr>
+      <button id="btn-delete-account" class="btn danger" type="button">계정 삭제</button>
+    </section>
+  </main>
+
+  <dialog id="dlg-delete" aria-labelledby="dlg-delete-text">
+    <form method="dialog">
+      <p id="dlg-delete-text"></p>
+      <div class="row end"><button class="btn" value="cancel">취소</button><button class="btn danger" value="ok">삭제</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-account" aria-labelledby="dlg-account-title">
+    <form method="dialog" class="form">
+      <h3 id="dlg-account-title">계정을 삭제할까요?</h3>
+      <p>저장한 레시피와 프로필이 모두 지워지며 되돌릴 수 없어요.</p>
+      <label>확인을 위해 비밀번호 입력 <input id="dlg-account-password" type="password" autocomplete="current-password" maxlength="72"></label>
+      <div class="row end"><button class="btn" value="cancel">취소</button><button class="btn danger" value="ok">계정 삭제</button></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-text"></span>
     <button id="toast-action" class="btn small" type="button" hidden>실행 취소</button>
@@ -140,5 +210,6 @@
 
   <script src="app.js"></script>
   <script src="recipes.js"></script>
+  <script src="account.js"></script>
 </body>
 </html>

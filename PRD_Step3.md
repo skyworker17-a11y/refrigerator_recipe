@@ -78,7 +78,7 @@
 |---|---|---|
 | `SUPABASE_URL` | API 주소 | 등록됨 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 secret 키(`sb_secret_…`). **RLS를 우회**하므로 계정 삭제 등 관리 작업에만 사용 | 등록됨 |
-| `SUPABASE_PUBLISHABLE_KEY` | 로그인/가입 및 사용자 권한(RLS 적용) 데이터 접근용 공개 키(`sb_publishable_…`) | **추가 필요** |
+| `SUPABASE_PUBLISHABLE_KEY` | 로그인/가입 및 사용자 권한(RLS 적용) 데이터 접근용 공개 키(`sb_publishable_…`) | 등록됨 |
 
 `.env.example`에는 값 없이 변수 이름만 추가한다.
 
@@ -184,8 +184,13 @@ saved_recipes
 | secret 키 + 브라우저형 User-Agent | 401 (5.4 참고) |
 | 보안 어드바이저 | 경고 없음 |
 
-- 테스트는 읽기 요청만 했으며 DB 스키마와 데이터는 변경하지 않았다.
-- `profiles`, `saved_recipes` 테이블은 **아직 만들지 않았다.**
+- 위 접속 테스트는 읽기 요청만 했다.
+
+### 구현 반영 (2026-12-10)
+- `profiles`, `saved_recipes` 테이블과 RLS를 적용했다: [supabase/migrations](supabase/migrations)
+- 롤백 트랜잭션으로 교차 계정 접근 차단, 비로그인 차단, 200개 한도, 계정 삭제 연쇄를 확인했다.
+- 실제 계정으로 하는 가입·로그인·저장·계정 삭제 시험은 남아 있다(Confirm email 결정 필요).
+- 선택 항목인 조리 시간·난이도 필터와 레시피 메모는 구현하지 않았다.
 
 ## 11. 열린 질문
 

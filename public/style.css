@@ -116,4 +116,24 @@ body {
 @keyframes shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
+/* ---------- 계정 (3단계) ---------- */
+.home-link { color: inherit; text-decoration: none; }
+.app-header { gap: 12px; flex-wrap: wrap; }
+.account-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.layout.single { grid-template-columns: 1fr; }
+.layout.narrow { max-width: 520px; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+.form input, .form select, .form textarea, .search {
+  font: inherit; color: var(--text); padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+}
+.search { width: 100%; }
+.form textarea { resize: vertical; }
+.btn.danger { color: var(--danger); border-color: #f0b8b0; }
+.btn.primary:disabled { background: var(--primary); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0, 0, 0, .4); }
+
 [hidden] { display: none !important; }

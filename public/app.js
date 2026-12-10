@@ -212,7 +212,7 @@ el.btnNext.addEventListener('click', () => {
   // 2단계 연결 지점: recipes.js 가 받아서 레시피를 요청한다
   document.dispatchEvent(new CustomEvent('ingredients:confirmed'));
 });
-window.fridgeApp = { getIngredients: () => state.ingredients.map((i) => i.name) };
+window.fridgeApp = { getIngredients: () => state.ingredients.map((i) => i.name), showToast };
 
 /* ---------- 이미지 입력 ---------- */
 function validateFile(file) {
